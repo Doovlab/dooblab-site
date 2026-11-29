@@ -174,7 +174,15 @@
   .etoile-stage img { width:100%; height:100%; object-fit:cover; display:block; transition:opacity .25s ease; }
   .etoile-stage img.is-fading { opacity:.35; }
   .etoile-stage { container-type:inline-size; }
-  .etoile-txt { position:absolute; left:49.2%; transform:translate(-50%,-50%); white-space:nowrap; pointer-events:none; color:#E2AE45; text-shadow:0 0.15cqw 0 #9A6A17, 0 0.5cqw 0.9cqw rgba(0,0,0,.35); line-height:1; transition:opacity .2s; }
+  .etoile-txt { position:absolute; left:49.2%; transform:translate(-50%,-50%); white-space:nowrap; pointer-events:none; color:#E2AE45; line-height:1; transition:opacity .2s;
+    /* Or métallique : dégradé clair en haut / foncé en bas + reflet lumineux qui passe régulièrement */
+    background-image:linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,250,228,.75) 46%, #FFFDF2 50%, rgba(255,250,228,.75) 54%, rgba(255,255,255,0) 62%), linear-gradient(180deg, #F8DC86 0%, #E9B94F 45%, #C9952E 70%, #E7BA55 100%);
+    background-size:250% 100%, 100% 100%; background-repeat:no-repeat; background-position:100% 0, 0 0;
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 0.15cqw 0 #8E6115) drop-shadow(0 0.5cqw 0.9cqw rgba(0,0,0,.35));
+    animation:goldSheen 4.5s ease-in-out infinite; padding:0 .06em; }
+  @keyframes goldSheen { 0% { background-position:100% 0, 0 0; } 40%,100% { background-position:0% 0, 0 0; } }
+  .etoile-years { animation-delay:.12s; }
   .etoile-name { top:52.08%; font-family:'Playfair Display',serif; font-weight:700; font-size:11cqw; }
   .etoile-years { top:59.69%; font-family:'Nunito',sans-serif; font-weight:800; font-size:4.8cqw; letter-spacing:.02em; }
   .etoile-stage.is-back .etoile-txt { opacity:0; }
@@ -190,6 +198,7 @@
   .motif-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   .etoile-motif { position:absolute; left:49.14%; top:68.375%; transform:translate(-50%,-50%); pointer-events:none; overflow:visible; filter:drop-shadow(0 0.15cqw 0 #9A6A17) drop-shadow(0 0.5cqw 0.8cqw rgba(0,0,0,.35)); transition:opacity .2s; }
   .etoile-stage.is-back .etoile-motif { opacity:0; }
+  @media (prefers-reduced-motion: reduce) { .etoile-txt { animation:none; background-position:-50% 0, 0 0; } #ovMotifSheen { display:none; } }
   .motif-option { border:1.5px solid var(--beige-dark); border-radius:14px; padding:12px 8px; text-align:center; cursor:pointer; background:var(--beige); transition:border-color .2s, background .2s; font:600 13px 'Nunito',sans-serif; color:var(--text); }
   .motif-option svg { display:block; margin:0 auto 6px; width:46px; height:40px; }
   .motif-option.selected { border-color:var(--sunset); background:rgba(212,105,42,0.06); }
@@ -263,7 +272,11 @@ nav.nav-hidden{transform:translateY(-100%);}
         <img id="etoilePreview" src="etoile/etoile-bleu-marine-sans_icone.jpg" alt="Étoile Souvenir Doovlab, fond bleu marine, relief or" width="640" height="800">
         <span class="etoile-txt etoile-name" id="ovName" aria-hidden="true">Haka</span>
         <span class="etoile-txt etoile-years" id="ovYears" aria-hidden="true">2012 – 2026</span>
-        <svg class="etoile-motif" id="ovMotif" aria-hidden="true"><defs><linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3CB6B"/><stop offset=".55" stop-color="#E2AE45"/><stop offset="1" stop-color="#C38E2C"/></linearGradient></defs><path id="ovMotifPath" fill="url(#goldGrad)" fill-rule="evenodd"/></svg>
+        <svg class="etoile-motif" id="ovMotif" aria-hidden="true"><defs>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8DC86"/><stop offset=".45" stop-color="#E9B94F"/><stop offset=".7" stop-color="#C9952E"/><stop offset="1" stop-color="#E7BA55"/></linearGradient>
+          <linearGradient id="goldSheen" x1="-0.6" y1="0" x2="0.4" y2="0.25"><stop offset=".42" stop-color="#FFFBE6" stop-opacity="0"/><stop offset=".5" stop-color="#FFFBE6" stop-opacity=".95"/><stop offset=".58" stop-color="#FFFBE6" stop-opacity="0"/>
+            <animateTransform id="sheenAnim" attributeName="gradientTransform" type="translate" values="-0.4 0; 1.6 0; 1.6 0" keyTimes="0; 0.4; 1" dur="4.5s" begin="0.25s" repeatCount="indefinite"/></linearGradient>
+        </defs><path id="ovMotifPath" fill="url(#goldGrad)" fill-rule="evenodd"/><path id="ovMotifSheen" fill="url(#goldSheen)" fill-rule="evenodd"/></svg>
         <span class="etoile-tag" id="etoileTag">Aperçu de votre étoile</span>
       </div>
       <div class="view-switch" role="group" aria-label="Choisir la face">
@@ -424,6 +437,7 @@ function drawMotif() {
   svg.style.width = (m.w * MM) + 'cqw';
   svg.style.height = (m.h * MM) + 'cqw';
   document.getElementById('ovMotifPath').setAttribute('d', m.d);
+  document.getElementById('ovMotifSheen').setAttribute('d', m.d);
 }
 function iconSvg(key) {
   const m = (window.ETOILE_MOTIFS || {})[key];
