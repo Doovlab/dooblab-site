@@ -3,48 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0B1426">
 <title>Doovlab — Étoile Souvenir</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="apple-touch-icon" href="/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+  /* =============================================================
+     Étoile Souvenir — page ouverte au scan de la puce
+     Ciel de nuit étoilé (étoiles qui scintillent + étoiles filantes),
+     bas du ciel qui vire au prune avec de petites lumières chaudes,
+     photos présentées comme des tirages papier.
+     ============================================================= */
   :root {
-    --night:#16263D; --night-2:#1E3350; --gold:#E2B04A; --gold-soft:#F3D58E;
-    --beige:#FDF6EE; --text:#2C1A0E; --muted:#9A7A60; --red:#B3121C;
+    --sky-top:#22355A; --sky-mid:#1A1D3A; --sky-bot:#2A1226;
+    --gold:#E2B04A; --gold-soft:#F3D58E; --cream:#F4EAD8; --muted:#A9B3C7;
+    --red:#B3121C; --frame:#FBF7EF;
   }
+
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:'Nunito',sans-serif; background:var(--beige); color:var(--text); min-height:100vh; }
-  .top-bar { background:var(--text); padding:14px 24px; display:flex; align-items:center; }
+  html { background:var(--sky-bot); }
+  body { font-family:'Nunito',sans-serif; color:var(--cream); min-height:100vh;
+         background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 45%,var(--sky-bot) 100%) fixed; overflow-x:hidden; }
+  #sky { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+  .page { position:relative; z-index:1; }
+
+  .top-bar { padding:14px 24px; display:flex; align-items:center; background:rgba(4,8,18,.35); }
   .top-bar a { display:flex; align-items:center; gap:10px; text-decoration:none; }
-  .top-bar img { width:28px; height:28px; object-fit:contain; filter:brightness(10); }
-  .top-bar span { font-family:'Playfair Display',serif; font-weight:700; font-size:15px; color:var(--beige); letter-spacing:2px; }
+  .top-bar img { width:26px; height:26px; object-fit:contain; filter:brightness(10); opacity:.85; }
+  .top-bar span { font-family:'Playfair Display',serif; font-weight:700; font-size:14px; color:var(--cream); letter-spacing:2px; opacity:.85; }
 
-  .hero { background:radial-gradient(120% 90% at 50% 0%, var(--night-2), var(--night)); color:#F7EEDC; text-align:center; padding:44px 24px 54px; position:relative; overflow:hidden; }
-  .hero::before { content:""; position:absolute; inset:0; background-image:radial-gradient(1.5px 1.5px at 12% 22%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 78% 18%,rgba(255,255,255,.6),transparent),radial-gradient(1.5px 1.5px at 64% 62%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 28% 72%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 90% 80%,rgba(255,255,255,.5),transparent); pointer-events:none; }
-  .hero-star { width:56px; height:56px; margin:0 auto 14px; display:block; position:relative; }
-  .hero h1 { font-family:'Playfair Display',serif; font-size:44px; line-height:1.1; color:var(--gold-soft); position:relative; overflow-wrap:anywhere; }
-  .hero .years { margin-top:8px; font-size:15px; letter-spacing:.18em; font-weight:700; color:var(--gold); position:relative; }
-  .hero .message { max-width:460px; margin:20px auto 0; font-family:'Playfair Display',serif; font-style:italic; font-size:18px; line-height:1.55; color:#EADFC9; position:relative; white-space:pre-line; }
-  .thread { width:2px; height:34px; background:var(--red); margin:0 auto; }
+  .hero { text-align:center; padding:48px 24px 0; }
+  .hero-star { width:58px; height:58px; margin:0 auto 16px; display:block; filter:drop-shadow(0 0 14px rgba(243,213,142,.55)); animation:glow 4s ease-in-out infinite; }
+  @keyframes glow { 50% { filter:drop-shadow(0 0 26px rgba(243,213,142,.85)); } }
+  .hero h1 { font-family:'Playfair Display',serif; font-size:clamp(38px,11vw,56px); line-height:1.08; color:var(--gold-soft); overflow-wrap:anywhere; text-shadow:0 0 28px rgba(243,213,142,.25); }
+  .hero .years { margin-top:10px; font-size:15px; letter-spacing:.2em; font-weight:700; color:var(--gold); }
+  .hero .message { max-width:460px; margin:22px auto 0; font-family:'Playfair Display',serif; font-style:italic; font-size:19px; line-height:1.55; color:#EADFC9; white-space:pre-line; }
 
-  .gallery-wrap { max-width:720px; margin:0 auto; padding:26px 16px 40px; }
-  .gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-  .gallery button { border:0; padding:0; background:#EADFCF; border-radius:16px; overflow:hidden; cursor:zoom-in; aspect-ratio:1; display:block; width:100%; }
-  .gallery button:first-child { grid-column:1 / -1; aspect-ratio:4/3; }
-  .gallery img { width:100%; height:100%; object-fit:cover; display:block; }
+  /* Fil rouge continu : de l'étoile jusqu'à la 1re photo */
+  .thread { width:2px; height:64px; margin:26px auto 0; background:linear-gradient(var(--red),var(--red)); box-shadow:0 0 6px rgba(179,18,28,.5); }
+  .knot { width:10px; height:10px; border-radius:50%; background:var(--red); margin:-2px auto 0; }
+
+  .gallery-wrap { max-width:720px; margin:0 auto; padding:0 16px 40px; }
+  .gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  .ph { border:0; padding:0; background:none; cursor:zoom-in; display:block; width:100%; }
+  .ph img { width:100%; height:100%; object-fit:cover; display:block; }
+  .ph:first-child { grid-column:1 / -1; }
+
+  /* Photos : tirages papier à bord blanc, légèrement inclinés */
+  .ph { background:var(--frame); padding:8px 8px 22px; border-radius:4px; box-shadow:0 10px 30px rgba(0,0,0,.45); aspect-ratio:auto; }
+  .ph .in { aspect-ratio:1; overflow:hidden; }
+  .ph:first-child .in { aspect-ratio:4/3; }
+  .ph:nth-child(4n+2) { transform:rotate(-1.6deg); }
+  .ph:nth-child(4n+3) { transform:rotate(1.4deg); }
+  .ph:nth-child(4n) { transform:rotate(1deg); }
+  .ph:nth-child(4n+5) { transform:rotate(-1deg); }
 
   .empty, .state { max-width:460px; margin:0 auto; text-align:center; padding:40px 24px 60px; }
-  .empty h2, .state h2 { font-family:'Playfair Display',serif; font-size:22px; margin-bottom:8px; }
+  .empty h2, .state h2 { font-family:'Playfair Display',serif; font-size:22px; margin-bottom:8px; color:var(--gold-soft); }
   .empty p, .state p { color:var(--muted); line-height:1.6; font-size:15px; }
-  .spinner { width:44px; height:44px; border:4px solid #F0E6D6; border-top-color:#D4692A; border-radius:50%; animation:spin .8s linear infinite; margin:60px auto 16px; }
+  .state a { color:var(--gold-soft); }
+  .spinner { width:44px; height:44px; border:4px solid rgba(255,255,255,.15); border-top-color:var(--gold); border-radius:50%; animation:spin .8s linear infinite; margin:80px auto 16px; }
   @keyframes spin { to { transform:rotate(360deg); } }
 
-  footer { text-align:center; padding:10px 20px 40px; font-size:13px; color:var(--muted); }
-  footer a { color:#D4692A; font-weight:700; text-decoration:none; }
+  footer { text-align:center; padding:20px 20px 46px; font-size:13px; color:var(--muted); }
+  footer a { color:var(--gold); font-weight:700; text-decoration:none; }
 
-  /* Visionneuse plein écran */
-  .viewer { display:none; position:fixed; inset:0; z-index:1000; background:rgba(12,10,8,.94); align-items:center; justify-content:center; }
+  .viewer { display:none; position:fixed; inset:0; z-index:1000; background:rgba(4,7,14,.96); align-items:center; justify-content:center; }
   .viewer.open { display:flex; }
   .viewer img { max-width:100vw; max-height:100vh; object-fit:contain; user-select:none; }
   .viewer button { position:absolute; background:rgba(255,255,255,.12); color:#fff; border:0; width:48px; height:48px; border-radius:50%; font-size:22px; cursor:pointer; }
@@ -52,16 +78,19 @@
   .viewer .v-prev { left:12px; top:50%; transform:translateY(-50%); }
   .viewer .v-next { right:12px; top:50%; transform:translateY(-50%); }
   .viewer .v-count { position:absolute; bottom:max(18px, env(safe-area-inset-bottom)); left:0; right:0; text-align:center; color:rgba(255,255,255,.7); font-size:13px; }
+
+  @media (prefers-reduced-motion: reduce) { .hero-star { animation:none; } }
 </style>
 </head>
 <body>
-
-<div class="top-bar"><a href="index.html"><img src="/logo.png" alt=""><span>DOOVLAB</span></a></div>
-
-<main id="app">
-  <div class="spinner" aria-hidden="true"></div>
-  <p style="text-align:center;color:var(--muted)">Chargement…</p>
-</main>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="page">
+  <div class="top-bar"><a href="index.html"><img src="/logo.png" alt=""><span>DOOVLAB</span></a></div>
+  <main id="app">
+    <div class="spinner" aria-hidden="true"></div>
+    <p style="text-align:center;color:var(--muted)">Chargement…</p>
+  </main>
+</div>
 
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo en grand">
   <img id="viewer-img" src="" alt="">
@@ -74,24 +103,17 @@
 <script>
 const SUPABASE_URL = 'https://ycsskzxbtaoekfpocgoz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ESbSaBIVfAA463W4GTDihg_77jF03Of';
+const params = new URLSearchParams(location.search);
 // .trim() : neutralise un espace parasite colle au token (%20)
-const token = (new URLSearchParams(location.search).get('t') || '').trim();
-const app = document.getElementById('app');
-let photos = [];
-let current = 0;
+const token = (params.get('t') || '').trim();
 
+const app = document.getElementById('app');
+let photos = [], current = 0;
 const STAR = '<svg class="hero-star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l12.9 27.6 30.2 3.6-22.3 20.7 5.9 29.9L50 72.9 23.3 87.8l5.9-29.9L6.9 37.2l30.2-3.6z" fill="#E2B04A" stroke="#E2B04A" stroke-width="6" stroke-linejoin="round"/></svg>';
 
-function esc(s) {
-  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-}
-function isPhotoUrl(u) {
-  return typeof u === 'string' && u.indexOf(SUPABASE_URL + '/storage/v1/object/public/photos/') === 0;
-}
-
-function showState(icon, title, text) {
-  app.innerHTML = '<div class="state"><div style="font-size:46px;margin-bottom:14px">' + icon + '</div><h2>' + esc(title) + '</h2><p>' + text + '</p></div>';
-}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+function isPhotoUrl(u) { return typeof u === 'string' && u.indexOf(SUPABASE_URL + '/storage/v1/object/public/photos/') === 0; }
+function showState(icon, title, text) { app.innerHTML = '<div class="state"><div style="font-size:46px;margin-bottom:14px">' + icon + '</div><h2>' + esc(title) + '</h2><p>' + text + '</p></div>'; }
 
 async function load() {
   if (!token) { showState('⭐', 'Étoile introuvable', 'Ce lien est incomplet. Approchez de nouveau votre téléphone de l\'étoile.'); return; }
@@ -102,13 +124,16 @@ async function load() {
       body: JSON.stringify({ p_token: token })
     });
     const d = res.ok ? await res.json().catch(() => null) : null;
-    if (!d) { showState('⭐', 'Étoile introuvable', 'Nous ne retrouvons pas cette étoile. Écrivez-nous à <a style="color:#D4692A" href="mailto:contact@doovlab.fr">contact@doovlab.fr</a>.'); return; }
+    if (!d) { showState('⭐', 'Étoile introuvable', 'Nous ne retrouvons pas cette étoile. Écrivez-nous à <a href="mailto:contact@doovlab.fr">contact@doovlab.fr</a>.'); return; }
     render(d);
   } catch (e) {
     showState('📡', 'Connexion impossible', 'Vérifiez votre connexion internet, puis approchez de nouveau votre téléphone de l\'étoile.');
   }
 }
 
+function tile(u, i, name) {
+  return '<button class="ph" type="button" onclick="openViewer(' + i + ')" aria-label="Voir la photo ' + (i + 1) + ' en grand"><div class="in"><img src="' + esc(u) + '" alt="' + (name ? 'Photo de ' + esc(name) : 'Photo') + '" loading="' + (i < 3 ? 'eager' : 'lazy') + '"></div></button>';
+}
 function render(d) {
   photos = (Array.isArray(d.photos) ? d.photos : []).filter(isPhotoUrl);
   const name = (d.dog_name || '').trim();
@@ -117,11 +142,12 @@ function render(d) {
     + '<h1>' + (name ? esc(name) : 'Étoile Souvenir') + '</h1>'
     + (d.years ? '<p class="years">' + esc(d.years) + '</p>' : '')
     + (d.message ? '<p class="message">' + esc(d.message) + '</p>' : '')
-    + '</section><div class="thread" aria-hidden="true"></div>';
+    + '</section>';
   if (photos.length) {
-    html += '<div class="gallery-wrap"><div class="gallery">'
-      + photos.map((u, i) => '<button type="button" onclick="openViewer(' + i + ')" aria-label="Voir la photo ' + (i + 1) + ' en grand"><img src="' + esc(u) + '" alt="' + (name ? 'Photo de ' + esc(name) : 'Photo') + '" loading="' + (i < 3 ? 'eager' : 'lazy') + '"></button>').join('')
-      + '</div></div>';
+    html += '<div class="thread" aria-hidden="true"></div>';
+    html += '<div class="gallery-wrap"><div class="gallery">';
+    html += photos.map((u, i) => tile(u, i, name)).join('');
+    html += '</div></div>';
   } else {
     html += '<div class="empty"><h2>L\'album n\'est pas encore rempli</h2><p>Pour ajouter les photos, scannez le QR code fourni dans le colis de l\'étoile.</p></div>';
   }
@@ -154,6 +180,46 @@ document.addEventListener('keydown', e => {
     if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
   });
   v.addEventListener('click', e => { if (e.target === v) closeViewer(); });
+})();
+
+/* ---------- Ciel animé : étoiles qui scintillent, étoiles filantes, lumières chaudes en bas ---------- */
+(function sky() {
+  const cv = document.getElementById('sky'), g = cv.getContext('2d');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, dpr, stars = [], lights = [], shoots = [], nextShoot = 1.5;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function setup() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(W * H / 2600);
+    stars = Array.from({ length: n }, () => ({ x: rnd(0, W), y: rnd(0, H), r: Math.random() < .08 ? rnd(1.2, 1.9) : rnd(.35, 1), p: rnd(0, 6.28), s: rnd(.6, 2), gold: Math.random() < .18 }));
+    lights = Array.from({ length: 9 }, () => ({ x: rnd(0, W), y: rnd(H * .55, H), r: rnd(18, 46), p: rnd(0, 6.28) }));
+  }
+  function sparkle(x, y, r, a, col) {
+    g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+    if (r > 1.15) { g.strokeStyle = col; g.lineWidth = .6; g.globalAlpha = a * .55; g.beginPath(); g.moveTo(x - r * 4, y); g.lineTo(x + r * 4, y); g.moveTo(x, y - r * 4); g.lineTo(x, y + r * 4); g.stroke(); }
+  }
+  function frame(t) {
+    const s = t / 1000; g.clearRect(0, 0, W, H);
+    for (const L of lights) { const a = .07 + .05 * Math.sin(s * .6 + L.p); const grd = g.createRadialGradient(L.x, L.y, 0, L.x, L.y, L.r); grd.addColorStop(0, 'rgba(255,196,120,' + a + ')'); grd.addColorStop(1, 'rgba(255,196,120,0)'); g.globalAlpha = 1; g.fillStyle = grd; g.beginPath(); g.arc(L.x, L.y, L.r, 0, 6.283); g.fill(); }
+    for (const st of stars) { const a = still ? .75 : .35 + .65 * (0.5 + 0.5 * Math.sin(s * st.s + st.p)); sparkle(st.x, st.y, st.r, a, st.gold ? '#F3D58E' : '#FFFFFF'); }
+    if (!still) {
+      // Étoiles filantes : une toutes les 2 à 5 secondes, parfois deux en même temps
+      if (s > nextShoot && shoots.length < 2) { const len = rnd(70, 130); shoots.push({ x: rnd(W * .25, W * 1.05), y: rnd(-10, H * .45), t0: s, d: rnd(.8, 1.4), len, vx: rnd(220, 320), vy: rnd(90, 150) }); nextShoot = s + rnd(2, 5); }
+      shoots = shoots.filter(sh => {
+        const k = (s - sh.t0) / sh.d; if (k > 1) return false;
+        const x = sh.x - k * sh.vx, y = sh.y + k * sh.vy, n = Math.hypot(sh.vx, sh.vy), tx = x + sh.vx / n * sh.len, ty = y - sh.vy / n * sh.len;
+        const a = Math.sin(Math.PI * k);
+        const grd = g.createLinearGradient(x, y, tx, ty); grd.addColorStop(0, 'rgba(255,248,230,' + a + ')'); grd.addColorStop(1, 'rgba(255,248,230,0)');
+        g.globalAlpha = 1; g.strokeStyle = grd; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(tx, ty); g.stroke();
+        g.fillStyle = 'rgba(255,255,255,' + a + ')'; g.beginPath(); g.arc(x, y, 1.4, 0, 6.283); g.fill();
+        return true;
+      });
+      requestAnimationFrame(frame);
+    }
+    g.globalAlpha = 1;
+  }
+  setup(); window.addEventListener('resize', setup); requestAnimationFrame(frame);
 })();
 
 load();
