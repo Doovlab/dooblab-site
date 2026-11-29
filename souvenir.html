@@ -12,15 +12,15 @@
 <style>
   /* =============================================================
      Étoile Souvenir — page ouverte au scan de la puce
-     3 ambiances à l'essai (choisies par ?ambiance=nuit | veillee | guirlande)
+     Ciel de nuit étoilé (étoiles qui scintillent + étoiles filantes),
+     bas du ciel qui vire au prune avec de petites lumières chaudes,
+     photos présentées comme des tirages papier.
      ============================================================= */
   :root {
-    --sky-top:#1C2F52; --sky-mid:#0F1C34; --sky-bot:#070D1A;
+    --sky-top:#22355A; --sky-mid:#1A1D3A; --sky-bot:#2A1226;
     --gold:#E2B04A; --gold-soft:#F3D58E; --cream:#F4EAD8; --muted:#A9B3C7;
     --red:#B3121C; --frame:#FBF7EF;
   }
-  body.veillee { --sky-top:#22355A; --sky-mid:#1A1D3A; --sky-bot:#2A1226; }
-  body.guirlande { --sky-top:#14264A; --sky-mid:#0C1830; --sky-bot:#060B16; }
 
   * { margin:0; padding:0; box-sizing:border-box; }
   html { background:var(--sky-bot); }
@@ -51,34 +51,14 @@
   .ph img { width:100%; height:100%; object-fit:cover; display:block; }
   .ph:first-child { grid-column:1 / -1; }
 
-  /* --- Ambiance 1 : Nuit étoilée — tirages photo, légèrement inclinés --- */
-  body.nuit .ph { background:var(--frame); padding:8px 8px 22px; border-radius:4px; box-shadow:0 10px 30px rgba(0,0,0,.45); aspect-ratio:auto; }
-  body.nuit .ph .in { aspect-ratio:1; overflow:hidden; }
-  body.nuit .ph:first-child .in { aspect-ratio:4/3; }
-  body.nuit .ph:nth-child(4n+2) { transform:rotate(-1.6deg); }
-  body.nuit .ph:nth-child(4n+3) { transform:rotate(1.4deg); }
-  body.nuit .ph:nth-child(4n) { transform:rotate(1deg); }
-  body.nuit .ph:nth-child(4n+5) { transform:rotate(-1deg); }
-
-  /* --- Ambiance 2 : Veillée de Noël — cadres dorés, lumière chaude --- */
-  body.veillee .ph { border-radius:18px; overflow:hidden; aspect-ratio:1; border:1.5px solid rgba(226,176,74,.55); box-shadow:0 0 0 4px rgba(226,176,74,.08),0 0 30px rgba(243,190,110,.18); }
-  body.veillee .ph:first-child { aspect-ratio:4/3; }
-  body.veillee .ph .in { width:100%; height:100%; }
-  body.veillee .ph img { filter:sepia(.12) saturate(1.05); }
-
-  /* --- Ambiance 3 : Guirlande — photos suspendues au fil rouge --- */
-  body.guirlande .gallery { display:block; }
-  .row { position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; padding:27px 6px 10px; }
-  .row.solo { grid-template-columns:1fr; padding-top:6px; }
-  .row svg.cord { position:absolute; left:0; top:0; width:100%; height:44px; overflow:visible; }
-  body.guirlande .ph { background:var(--frame); padding:7px 7px 20px; border-radius:3px; box-shadow:0 12px 26px rgba(0,0,0,.5); position:relative; transform-origin:50% 0; animation:sway 6s ease-in-out infinite; }
-  body.guirlande .row .ph:nth-child(3) { animation-delay:-3s; }
-  body.guirlande .ph .in { aspect-ratio:1; overflow:hidden; }
-  body.guirlande .row.solo .ph .in { aspect-ratio:4/3; }
-  body.guirlande .ph::before { content:""; position:absolute; top:-12px; left:50%; width:8px; height:20px; margin-left:-4px; border-radius:2px; background:linear-gradient(#E9C46A,#B8862E); box-shadow:0 1px 2px rgba(0,0,0,.4); }
-  .row:not(.solo) .ph:nth-of-type(1) { transform:rotate(-2deg); }
-  .row:not(.solo) .ph:nth-of-type(2) { transform:rotate(2deg); }
-  @keyframes sway { 0%,100% { rotate:-.8deg; } 50% { rotate:.8deg; } }
+  /* Photos : tirages papier à bord blanc, légèrement inclinés */
+  .ph { background:var(--frame); padding:8px 8px 22px; border-radius:4px; box-shadow:0 10px 30px rgba(0,0,0,.45); aspect-ratio:auto; }
+  .ph .in { aspect-ratio:1; overflow:hidden; }
+  .ph:first-child .in { aspect-ratio:4/3; }
+  .ph:nth-child(4n+2) { transform:rotate(-1.6deg); }
+  .ph:nth-child(4n+3) { transform:rotate(1.4deg); }
+  .ph:nth-child(4n) { transform:rotate(1deg); }
+  .ph:nth-child(4n+5) { transform:rotate(-1deg); }
 
   .empty, .state { max-width:460px; margin:0 auto; text-align:center; padding:40px 24px 60px; }
   .empty h2, .state h2 { font-family:'Playfair Display',serif; font-size:22px; margin-bottom:8px; color:var(--gold-soft); }
@@ -99,10 +79,10 @@
   .viewer .v-next { right:12px; top:50%; transform:translateY(-50%); }
   .viewer .v-count { position:absolute; bottom:max(18px, env(safe-area-inset-bottom)); left:0; right:0; text-align:center; color:rgba(255,255,255,.7); font-size:13px; }
 
-  @media (prefers-reduced-motion: reduce) { .hero-star, body.guirlande .ph { animation:none; } }
+  @media (prefers-reduced-motion: reduce) { .hero-star { animation:none; } }
 </style>
 </head>
-<body class="nuit">
+<body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="page">
   <div class="top-bar"><a href="index.html"><img src="/logo.png" alt=""><span>DOOVLAB</span></a></div>
@@ -126,10 +106,6 @@ const SUPABASE_KEY = 'sb_publishable_ESbSaBIVfAA463W4GTDihg_77jF03Of';
 const params = new URLSearchParams(location.search);
 // .trim() : neutralise un espace parasite colle au token (%20)
 const token = (params.get('t') || '').trim();
-// Ambiance à l'essai (sera figée une fois choisie)
-const AMBIANCES = ['nuit', 'veillee', 'guirlande'];
-const ambiance = AMBIANCES.includes(params.get('ambiance')) ? params.get('ambiance') : 'nuit';
-document.body.className = ambiance;
 
 const app = document.getElementById('app');
 let photos = [], current = 0;
@@ -158,9 +134,6 @@ async function load() {
 function tile(u, i, name) {
   return '<button class="ph" type="button" onclick="openViewer(' + i + ')" aria-label="Voir la photo ' + (i + 1) + ' en grand"><div class="in"><img src="' + esc(u) + '" alt="' + (name ? 'Photo de ' + esc(name) : 'Photo') + '" loading="' + (i < 3 ? 'eager' : 'lazy') + '"></div></button>';
 }
-// Guirlande : un fil rouge qui pend d'un bord à l'autre au-dessus de chaque rangée
-const CORD = '<svg class="cord" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q50 30 100 4" fill="none" stroke="#B3121C" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
-
 function render(d) {
   photos = (Array.isArray(d.photos) ? d.photos : []).filter(isPhotoUrl);
   const name = (d.dog_name || '').trim();
@@ -173,14 +146,7 @@ function render(d) {
   if (photos.length) {
     html += '<div class="thread" aria-hidden="true"></div>';
     html += '<div class="gallery-wrap"><div class="gallery">';
-    if (ambiance === 'guirlande') {
-      html += '<div class="row solo">' + tile(photos[0], 0, name) + '</div>';
-      for (let i = 1; i < photos.length; i += 2) {
-        html += '<div class="row">' + CORD + tile(photos[i], i, name) + (photos[i + 1] ? tile(photos[i + 1], i + 1, name) : '') + '</div>';
-      }
-    } else {
-      html += photos.map((u, i) => tile(u, i, name)).join('');
-    }
+    html += photos.map((u, i) => tile(u, i, name)).join('');
     html += '</div></div>';
   } else {
     html += '<div class="empty"><h2>L\'album n\'est pas encore rempli</h2><p>Pour ajouter les photos, scannez le QR code fourni dans le colis de l\'étoile.</p></div>';
@@ -216,19 +182,18 @@ document.addEventListener('keydown', e => {
   v.addEventListener('click', e => { if (e.target === v) closeViewer(); });
 })();
 
-/* ---------- Ciel animé : étoiles qui scintillent, étoiles filantes, neige ou lucioles ---------- */
+/* ---------- Ciel animé : étoiles qui scintillent, étoiles filantes, lumières chaudes en bas ---------- */
 (function sky() {
   const cv = document.getElementById('sky'), g = cv.getContext('2d');
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W, H, dpr, stars = [], flakes = [], lights = [], shoot = null, nextShoot = 0;
+  let W, H, dpr, stars = [], lights = [], shoots = [], nextShoot = 1.5;
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function setup() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const n = Math.round(W * H / 2600);
     stars = Array.from({ length: n }, () => ({ x: rnd(0, W), y: rnd(0, H), r: Math.random() < .08 ? rnd(1.2, 1.9) : rnd(.35, 1), p: rnd(0, 6.28), s: rnd(.6, 2), gold: Math.random() < .18 }));
-    flakes = ambiance === 'veillee' ? Array.from({ length: Math.round(W / 9) }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(.8, 2.6), v: rnd(.25, .8), d: rnd(0, 6.28) })) : [];
-    lights = ambiance === 'veillee' ? Array.from({ length: 9 }, () => ({ x: rnd(0, W), y: rnd(H * .55, H), r: rnd(18, 46), p: rnd(0, 6.28) })) : [];
+    lights = Array.from({ length: 9 }, () => ({ x: rnd(0, W), y: rnd(H * .55, H), r: rnd(18, 46), p: rnd(0, 6.28) }));
   }
   function sparkle(x, y, r, a, col) {
     g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
@@ -239,11 +204,17 @@ document.addEventListener('keydown', e => {
     for (const L of lights) { const a = .07 + .05 * Math.sin(s * .6 + L.p); const grd = g.createRadialGradient(L.x, L.y, 0, L.x, L.y, L.r); grd.addColorStop(0, 'rgba(255,196,120,' + a + ')'); grd.addColorStop(1, 'rgba(255,196,120,0)'); g.globalAlpha = 1; g.fillStyle = grd; g.beginPath(); g.arc(L.x, L.y, L.r, 0, 6.283); g.fill(); }
     for (const st of stars) { const a = still ? .75 : .35 + .65 * (0.5 + 0.5 * Math.sin(s * st.s + st.p)); sparkle(st.x, st.y, st.r, a, st.gold ? '#F3D58E' : '#FFFFFF'); }
     if (!still) {
-      for (const f of flakes) { f.y += f.v; f.x += Math.sin(s + f.d) * .3; if (f.y > H + 4) { f.y = -4; f.x = rnd(0, W); } g.globalAlpha = .7; g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283); g.fill(); }
-      if (ambiance !== 'veillee') {
-        if (!shoot && s > nextShoot) { shoot = { x: rnd(W * .2, W), y: rnd(0, H * .35), t0: s }; nextShoot = s + rnd(7, 14); }
-        if (shoot) { const k = (s - shoot.t0) / 1.1; if (k > 1) shoot = null; else { const x = shoot.x - k * 260, y = shoot.y + k * 120; const grd = g.createLinearGradient(x, y, x + 90, y - 42); grd.addColorStop(0, 'rgba(255,255,255,' + (1 - k) + ')'); grd.addColorStop(1, 'rgba(255,255,255,0)'); g.globalAlpha = 1; g.strokeStyle = grd; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 90, y - 42); g.stroke(); } }
-      }
+      // Étoiles filantes : une toutes les 2 à 5 secondes, parfois deux en même temps
+      if (s > nextShoot && shoots.length < 2) { const len = rnd(70, 130); shoots.push({ x: rnd(W * .25, W * 1.05), y: rnd(-10, H * .45), t0: s, d: rnd(.8, 1.4), len, vx: rnd(220, 320), vy: rnd(90, 150) }); nextShoot = s + rnd(2, 5); }
+      shoots = shoots.filter(sh => {
+        const k = (s - sh.t0) / sh.d; if (k > 1) return false;
+        const x = sh.x - k * sh.vx, y = sh.y + k * sh.vy, n = Math.hypot(sh.vx, sh.vy), tx = x + sh.vx / n * sh.len, ty = y - sh.vy / n * sh.len;
+        const a = Math.sin(Math.PI * k);
+        const grd = g.createLinearGradient(x, y, tx, ty); grd.addColorStop(0, 'rgba(255,248,230,' + a + ')'); grd.addColorStop(1, 'rgba(255,248,230,0)');
+        g.globalAlpha = 1; g.strokeStyle = grd; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(tx, ty); g.stroke();
+        g.fillStyle = 'rgba(255,255,255,' + a + ')'; g.beginPath(); g.arc(x, y, 1.4, 0, 6.283); g.fill();
+        return true;
+      });
       requestAnimationFrame(frame);
     }
     g.globalAlpha = 1;

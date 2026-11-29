@@ -75,7 +75,7 @@
   </div>
 
   <div class="card">
-    <div class="section-title">Photos (<span id="count">0</span> / 20)</div>
+    <div class="section-title">Photos (<span id="count">0</span> / 10)</div>
     <div class="photos" id="photos"></div>
     <input type="file" id="file-input" accept="image/*" multiple hidden>
     <p class="hint">La première photo s'affiche en grand. Touchez ★ pour mettre une photo en premier.</p>
@@ -91,7 +91,7 @@
 <script>
 const SUPABASE_URL = 'https://ycsskzxbtaoekfpocgoz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ESbSaBIVfAA463W4GTDihg_77jF03Of';
-const MAX_PHOTOS = 20;
+const MAX_PHOTOS = 10;
 const MAX_SIDE = 1600;          // plus grand cote de la photo envoyee (px)
 const params = new URLSearchParams(location.search);
 // .trim() : neutralise un espace parasite colle au token ou au code (%20)
