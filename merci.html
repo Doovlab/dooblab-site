@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Merci pour votre commande — Doovlab</title>
-  <meta name="description" content="Merci pour votre commande Doovlab ! Votre médaillon pour chien est en préparation.">
+  <meta name="description" content="Merci pour votre commande Doovlab ! Votre création Doovlab est en préparation.">
   <link rel="icon" type="image/png" href="/logo.png">
   <link rel="apple-touch-icon" href="/logo.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Doovlab">
   <meta property="og:title" content="Merci pour votre commande — Doovlab">
-  <meta property="og:description" content="Merci pour votre commande Doovlab ! Votre médaillon pour chien est en préparation.">
+  <meta property="og:description" content="Merci pour votre commande Doovlab ! Votre création Doovlab est en préparation.">
   <meta property="og:image" content="https://doovlab.fr/og-image.jpg">
   <meta property="og:url" content="https://doovlab.fr/merci.html">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Merci pour votre commande — Doovlab">
-  <meta name="twitter:description" content="Merci pour votre commande Doovlab ! Votre médaillon pour chien est en préparation.">
+  <meta name="twitter:description" content="Merci pour votre commande Doovlab ! Votre création Doovlab est en préparation.">
   <meta name="twitter:image" content="https://doovlab.fr/og-image.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -65,7 +65,7 @@
     .wrap { padding-top:104px; }
   }
 </style>
-  <script src="/pixel.js"></script><script src="/promo.js"></script>
+  <script src="/pixel.js"></script>
 </head>
 <body>
 <nav>
@@ -91,23 +91,27 @@
         <path d="M20 34 L29 43 L46 24" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </div>
-    <h1>Merci pour ta commande !</h1>
-    <p class="lead">Ton paiement a bien été reçu. Nous sommes super contents de fabriquer le médaillon de ton compagnon. 🐶</p>
+    <h1>Merci pour votre commande</h1>
+    <p class="lead">Votre paiement a bien été reçu. Votre création est fabriquée à la main, dans notre atelier en France.</p>
   </div>
 
   <div class="steps">
     <h2>Et maintenant ?</h2>
-    <div class="step"><div class="n">1</div><div class="t"><strong>Email de confirmation</strong><span>Tu reçois ton reçu et le récap de commande dans les minutes qui viennent (pense à vérifier les spams).</span></div></div>
-    <div class="step"><div class="n">2</div><div class="t"><strong>Fabrication artisanale</strong><span>Nous imprimons ton médaillon en 3D avec soin, dans les couleurs choisies. Compte quelques jours de préparation.</span></div></div>
-    <div class="step"><div class="n">3</div><div class="t"><strong>Expédition & suivi</strong><span>Dès l'envoi, tu reçois un email avec le suivi de ton colis.</span></div></div>
+    <div class="step"><div class="n">1</div><div class="t"><strong>Email de confirmation</strong><span>Votre reçu et le récapitulatif de commande arrivent par email dans les minutes qui suivent. Pensez à vérifier vos courriers indésirables.</span></div></div>
+    <div class="step"><div class="n">2</div><div class="t"><strong>Fabrication artisanale</strong><span>Votre commande est imprimée en 3D dans les couleurs choisies, sous 2 à 3 jours ouvrés.</span></div></div>
+    <div class="step"><div class="n">3</div><div class="t"><strong>Expédition & suivi</strong><span>Dès l'envoi, vous recevez un email avec le numéro de suivi. Comptez 5 à 7 jours ouvrés au total entre la commande et la réception.</span></div></div>
   </div>
 
   <div class="nfc-note" id="nfc-note" style="display:none">
-    📡 <strong>Tu as commandé un médaillon NFC ?</strong> Dans ton colis, tu trouveras un QR code à scanner pour créer la page de profil de ton chien (photo, infos, contact) — celle qui s'affiche quand on scanne le médaillon.
+    📡 <strong>Médaillon NFC :</strong> votre colis contient un QR code à scanner pour créer la page de profil de votre chien (photo, informations, contact). C'est cette page qui s'affiche quand on scanne le médaillon.
+  </div>
+
+  <div class="nfc-note" id="etoile-note" style="display:none">
+    ⭐ <strong>Étoile Souvenir :</strong> votre colis contient un QR code à scanner pour ajouter les photos de votre compagnon et un petit mot. Il suffit ensuite d'approcher un téléphone de l'étoile pour les voir s'afficher.
   </div>
 
   <div class="insta">
-    <p>Suis l'aventure Doovlab et partage la photo de ton chien avec son médaillon :</p>
+    <p>Suivez l'actualité de l'atelier Doovlab :</p>
     <a href="https://www.instagram.com/doovlab" target="_blank" rel="noopener">📸 Nous suivre sur Instagram</a>
   </div>
 
@@ -123,14 +127,21 @@
       const note = document.getElementById('nfc-note');
       if (note) note.style.display = '';
     }
+    const hasEtoile = Array.isArray(cart) && cart.some(it => it && it.id === 'etoile');
+    if (hasEtoile) {
+      const noteE = document.getElementById('etoile-note');
+      if (noteE) noteE.style.display = '';
+      const onlyEtoile = cart.every(it => it && it.id === 'etoile');
+      const lead = document.querySelector('.lead');
+      if (onlyEtoile && lead) lead.textContent = "Votre paiement a bien été reçu. Votre Étoile Souvenir est fabriquée à la main, avec soin, dans notre atelier en France.";
+    }
     /* --- Pixel Meta : événement d'achat --- */
 if (Array.isArray(cart) && cart.length && window.doovlabTrackPurchase) {
   let total = 0, items = 0;
   const ids = [];
   cart.forEach(it => {
     if (!it) return;
-    // Prix réellement payé (−50 % pendant le Black Friday, cf. promo.js)
-    const p = Number(window.DoovlabPromo ? window.DoovlabPromo.unit(it.id, it.price) : it.price) || 0;
+    const p = Number(it.price) || 0;
     const q = Number(it.qty) || 1;
     total += p * q;
     items += q;
