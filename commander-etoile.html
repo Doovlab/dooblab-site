@@ -211,6 +211,29 @@
   .fil-rouge p { font-size:12.5px; line-height:1.6; color:#7A4A44; margin:0; }
   @media (max-width:900px){ .preview-wrap{position:static !important; box-shadow:none !important;} .etoile-stage{max-width:360px; margin:0 auto;} }
   .xmas-note { font-size:13px; font-weight:700; color:var(--sunset-dark); margin:-4px 0 20px; }
+
+  /* ===== Mobile : étoile visible tout de suite, date limite en haut, bouton qui suit ===== */
+  .xmas-top { display:inline-block; background:#FBEDEB; color:#8E2A22; font-size:13px; font-weight:700; padding:7px 14px; border-radius:50px; margin:0 0 14px; }
+  .xmas-over [data-xmas] { display:none !important; }
+  .sticky-cta { display:none; }
+  @media (max-width:900px){
+    .page-wrap { gap:0; padding-top:84px; overflow-x:clip; }
+    html.js .reveal-right { transform:translateY(30px); }
+    .product-eyebrow { order:1; margin-bottom:10px; }
+    .xmas-top { order:2; justify-self:start; margin-bottom:10px; }
+    .product-title { order:3; font-size:30px; margin-bottom:0; }
+    .product-price { order:4; font-size:32px; margin-bottom:14px; }
+    .preview-wrap { order:5; margin-bottom:24px; }
+    .product-perks { order:6; margin-bottom:28px; }
+    .form-card { order:7; }
+    .info-row { order:8; }
+    .sticky-cta { display:block; position:fixed; left:16px; right:16px; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:90;
+      background:var(--sunset); color:var(--beige); border:0; border-radius:50px; padding:16px; text-align:center;
+      font:700 16px 'Playfair Display',serif; letter-spacing:.5px; box-shadow:0 10px 26px -8px rgba(60,20,5,.45); cursor:pointer;
+      transition:opacity .25s ease, transform .25s ease; }
+    .sticky-cta.is-hidden { opacity:0; transform:translateY(130%); pointer-events:none; }
+    body { padding-bottom:84px; }
+  }
 </style>
 <script>document.documentElement.classList.add('js');</script>
 <style id="burger-css">
@@ -253,6 +276,7 @@ nav.nav-hidden{transform:translateY(-100%);}
   <!-- COLONNE GAUCHE -->
   <div class="product-meta">
     <p class="product-eyebrow">Collection Noël · Hommage</p>
+    <p class="xmas-top" data-xmas>🎄 Livraison avant Noël : commandez au plus tard le 14 décembre</p>
     <h1 class="product-title reveal">Étoile Souvenir</h1>
 
     <div class="product-price reveal d1">29€ <span>/ pièce</span></div>
@@ -332,7 +356,7 @@ nav.nav-hidden{transform:translateY(-100%);}
 
     <div class="gold-note"><span class="gold-dot" aria-hidden="true"></span>Le prénom, les années, le motif et le logo du dos sont toujours en or brillant.</div>
 
-    <p class="xmas-note">🎄 Pour une livraison avant Noël, commandez au plus tard le 14 décembre.</p>
+    <p class="xmas-note" data-xmas>🎄 Pour une livraison avant Noël, commandez au plus tard le 14 décembre.</p>
 
     <button class="btn-submit" id="submitBtn" type="button" onclick="addToCart()">
       🛒 Ajouter au panier — 29€
@@ -590,6 +614,29 @@ window.addEventListener('scroll',function(){
  } else {nv.classList.remove('nav-hidden');}
  ln=y;
 },{passive:true});
+})();
+</script>
+
+<button type="button" class="sticky-cta is-hidden" id="stickyCta">✏️ Personnaliser mon étoile — 29€</button>
+<script>
+(function(){
+  /* Date limite Noël : on masque les messages « avant Noël » à partir du 15 décembre (heure de Paris) */
+  if (Date.now() >= Date.parse('2026-12-15T00:00:00+01:00')) document.documentElement.classList.add('xmas-over');
+
+  /* Bouton qui suit sur mobile : visible tant que le formulaire n'est pas à l'écran */
+  var cta = document.getElementById('stickyCta'), form = document.querySelector('.form-card');
+  if (!cta || !form) return;
+  cta.addEventListener('click', function(){
+    var top = form.getBoundingClientRect().top + window.scrollY - 70;
+    window.scrollTo({ top: top, behavior: 'smooth' });
+    var input = document.getElementById('dogName');
+    setTimeout(function(){ if (input) try { input.focus({ preventScroll: true }); } catch(e){ input.focus(); } }, 650);
+  });
+  if (!('IntersectionObserver' in window)) { cta.classList.remove('is-hidden'); return; }
+  var io = new IntersectionObserver(function(en){
+    en.forEach(function(e){ cta.classList.toggle('is-hidden', e.isIntersecting); });
+  }, { threshold: 0 });
+  io.observe(form);
 })();
 </script>
 </body>
