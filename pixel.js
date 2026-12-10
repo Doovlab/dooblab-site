@@ -90,7 +90,8 @@
   var PRODUITS = {
     'commander-nfc':           { id: 'nfc',          name: 'Médaillon Patte — NFC Connecté', price: 25 },
     'commander-personnalise':  { id: 'personnalise', name: 'Médaillon Patte — Personnalisé', price: 18 },
-    'commander-classique':     { id: 'classique',    name: 'Médaillon Patte — Classique',    price: 14 }
+    'commander-classique':     { id: 'classique',    name: 'Médaillon Patte — Classique',    price: 14 },
+    'commander-etoile':        { id: 'etoile',       name: 'Étoile Souvenir',                price: 29 }
   };
   var CART_KEY = 'doovlab_cart_v1';
   var ATTENTE  = 'doovlab_px_atc';
@@ -186,9 +187,14 @@
      Le montant envoyé est celui des produits, hors frais de port —
      même convention que l'événement Purchase.
      ------------------------------------------------------------------ */
+  /* Écoute en phase de CAPTURE (10/12/2026) : le onclick de la page désactive
+     le bouton immédiatement ; en phase de remontée le bouton était déjà
+     désactivé et l'événement n'était jamais envoyé. */
   document.addEventListener('click', function (ev) {
     var btn = ev.target && ev.target.closest && ev.target.closest('#pay-btn');
     if (!btn || btn.disabled) return;
+    var cgv = document.getElementById('cgv-accept');
+    if (cgv && !cgv.checked) return;              /* conditions non cochées : pas de paiement */
     var cart = lirePanier();
     if (!cart.length) return;
     var ids = [], n = 0;
@@ -205,6 +211,6 @@
     };
     fbq('track', 'InitiateCheckout', payload);
     console.log('[Doovlab] InitiateCheckout envoyé', payload);
-  }, false);
+  }, true);
 
 })();
