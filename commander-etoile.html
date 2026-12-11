@@ -215,18 +215,27 @@
   /* ===== Mobile : étoile visible tout de suite, date limite en haut, bouton qui suit ===== */
   .xmas-top { display:inline-block; background:#FBEDEB; color:#8E2A22; font-size:13px; font-weight:700; padding:7px 14px; border-radius:50px; margin:0 0 14px; }
   .xmas-over [data-xmas] { display:none !important; }
+  .etoile-intro { margin:6px 0 4px; }
+  .intro-lead { font-family:'Playfair Display',serif; font-style:italic; font-size:21px; line-height:1.3; color:var(--text); margin-bottom:10px; }
+  .intro-text { font-size:14px; line-height:1.6; color:var(--brown-mid); margin-bottom:12px; }
+  .intro-price { font-size:14px; line-height:1.5; font-weight:700; color:var(--text); background:rgba(212,105,42,0.08); border-left:3px solid var(--sunset); border-radius:10px; padding:10px 14px; }
+  .product-meta > .preview-note { margin:14px 0 22px; }
   .sticky-cta { display:none; }
   @media (max-width:900px){
     .page-wrap { gap:0; padding-top:84px; overflow-x:clip; }
     html.js .reveal-right { transform:translateY(30px); }
-    .product-eyebrow { order:1; margin-bottom:10px; }
-    .xmas-top { order:2; justify-self:start; margin-bottom:10px; }
-    .product-title { order:3; font-size:30px; margin-bottom:0; }
-    .product-price { order:4; font-size:32px; margin-bottom:14px; }
-    .preview-wrap { order:5; margin-bottom:24px; }
-    .product-perks { order:6; margin-bottom:28px; }
-    .form-card { order:7; }
-    .info-row { order:8; }
+    .product-eyebrow { order:1; margin-bottom:8px; }
+    .product-title { order:3; font-size:28px; margin-bottom:0; }
+    .product-price { order:4; font-size:28px; margin-bottom:8px; }
+    .etoile-intro { order:5; margin-bottom:0; }
+    .intro-lead { font-size:18px; margin-bottom:8px; }
+    .intro-text { font-size:13.5px; line-height:1.55; margin-bottom:10px; }
+    .intro-price { font-size:13.5px; padding:9px 12px; }
+    .product-meta > .preview-note { order:6; margin:12px 0 18px; }
+    .preview-wrap { order:7; margin-bottom:24px; }
+    .product-perks { order:8; margin-bottom:28px; }
+    .form-card { order:9; }
+    .info-row { order:10; }
     .sticky-cta { display:block; position:fixed; left:16px; right:16px; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:90;
       background:var(--sunset); color:var(--beige); border:0; border-radius:50px; padding:16px; text-align:center;
       font:700 16px 'Playfair Display',serif; letter-spacing:.5px; box-shadow:0 10px 26px -8px rgba(60,20,5,.45); cursor:pointer;
@@ -276,10 +285,17 @@ nav.nav-hidden{transform:translateY(-100%);}
   <!-- COLONNE GAUCHE -->
   <div class="product-meta">
     <p class="product-eyebrow">Collection Noël · Hommage</p>
-    <p class="xmas-top" data-xmas>🎄 Livraison avant Noël : commandez au plus tard le 14 décembre</p>
     <h1 class="product-title reveal">Étoile Souvenir</h1>
 
     <div class="product-price reveal d1">29€ <span>/ pièce</span></div>
+
+    <div class="etoile-intro">
+      <p class="intro-lead">Ce Noël, son prénom brillera encore dans le sapin.</p>
+      <p class="intro-text">L'Étoile Souvenir est personnalisée avec son prénom et ses années, gravés en or brillant. Une légende dit qu'un fil rouge invisible relie pour toujours les âmes faites pour se rencontrer, c'est ce lien que l'étoile garde avec votre compagnon. Fabriquée en France, en PLA d'origine végétale.</p>
+      <p class="intro-price">29 € + 4,90 € de livraison, offerte dès 50 € d'achat. Livraison 5 à 7 jours ouvrés<span data-xmas>, commande au plus tard le 14 décembre pour Noël</span>.</p>
+    </div>
+
+    <div class="preview-note"><strong>Aperçu indicatif.</strong> Le prénom et les années s'affichent sur l'image au fur et à mesure que vous les tapez. Sur votre étoile, leur taille est ajustée pour qu'ils tiennent parfaitement au centre.</div>
 
     <ul class="product-perks">
       <li>Prénom, années et motif en or brillant</li>
@@ -364,7 +380,6 @@ nav.nav-hidden{transform:translateY(-100%);}
   </div>
 
   <div class="info-row">
-    <div class="preview-note"><strong>Aperçu indicatif.</strong> Le prénom et les années s'affichent sur l'image au fur et à mesure que vous les tapez. Sur votre étoile, leur taille est ajustée pour qu'ils tiennent parfaitement au centre.</div>
     <div class="shipping-box reveal">
       <div class="shipping-row">🚚 Livraison 5 à 7 jours ouvrés</div>
       <div class="shipping-row">🇫🇷 Fabriquée en France</div>
