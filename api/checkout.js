@@ -57,6 +57,8 @@ module.exports = async function handler(req, res) {
     params.append('locale', 'fr');
     params.append('success_url', SITE + '/merci.html?session_id={CHECKOUT_SESSION_ID}');
     params.append('cancel_url',  SITE + '/panier.html');
+    // Champ « Code promo » sur la page de paiement Stripe (codes créés dans le Dashboard Stripe)
+    params.append('allow_promotion_codes', 'true');
     // On collecte l'adresse de livraison (pays selon la zone choisie) et le téléphone
     if (zone === 'UE') {
       EU_COUNTRIES.forEach((c, i) => params.append('shipping_address_collection[allowed_countries][' + i + ']', c));
