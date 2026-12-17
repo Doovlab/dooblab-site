@@ -80,6 +80,17 @@
   .btn-shop { display:inline-block; background:var(--sunset); color:#fff; text-decoration:none; padding:13px 26px; border-radius:12px; font-weight:700; }
   .btn-shop:hover { background:var(--sunset-dark); }
   .err { background:#fdecea; border:1px solid #f0b6ae; color:#a02617; border-radius:10px; padding:12px; font-size:14px; margin-top:14px; display:none; }
+  .promo { margin-top:16px; padding-top:14px; border-top:1px dashed var(--beige-dark); }
+  .promo label { display:block; font-size:13px; font-weight:700; margin:0 0 6px; }
+  .promo-line { display:flex; gap:8px; }
+  .promo input { flex:1; min-width:0; border:1.5px solid var(--beige-dark); border-radius:10px; padding:11px 12px; font-size:15px; font-family:'Nunito',sans-serif; background:#fff; color:var(--text); }
+  .promo input:focus { outline:none; border-color:var(--sunset); }
+  .promo-email { margin-top:10px; }
+  .promo-btn { flex:none; border:1.5px solid var(--sunset); background:#fff; color:var(--sunset-dark); border-radius:10px; padding:0 16px; font-weight:700; font-size:14px; font-family:'Nunito',sans-serif; cursor:pointer; min-height:44px; }
+  .promo-btn:hover { background:#FFF3E8; }
+  .promo-btn:disabled { opacity:.6; cursor:wait; }
+  .promo-msg { margin-top:8px; font-size:13px; color:#a02617; }
+  .promo-x { background:none; border:0; padding:0 0 0 6px; color:var(--muted); font-size:12px; text-decoration:underline; cursor:pointer; font-family:inherit; }
   .cont { display:inline-block; margin-top:18px; color:var(--muted); text-decoration:none; font-weight:600; }
   .cont:hover { color:var(--sunset); }
 
@@ -136,6 +147,17 @@ const FREE_THRESHOLD = 50;   // port offert FRANCE uniquement
 function getZone(){ try { return localStorage.getItem('doovlab_zone') === 'UE' ? 'UE' : 'FR'; } catch(e){ return 'FR'; } }
 function setZone(z){ try { localStorage.setItem('doovlab_zone', z); } catch(e){} render(); }
 
+const PROMO_KEY = 'doovlab_promo_v1';
+window.__promoUI = window.__promoUI || {};
+function getPromo(){ try { return JSON.parse(localStorage.getItem(PROMO_KEY)) || null; } catch(e){ return null; } }
+function setPromo(p){ try { if (p) localStorage.setItem(PROMO_KEY, JSON.stringify(p)); else localStorage.removeItem(PROMO_KEY); } catch(e){} }
+function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function promoDiscount(sub, p){
+  if (!p) return 0;
+  if (p.percent_off) return Math.round(sub * p.percent_off) / 100;
+  if (p.amount_off) return Math.min(sub, p.amount_off / 100);
+  return 0;
+}
 function getCart(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } }
 function saveCart(c){ localStorage.setItem(KEY, JSON.stringify(c)); }
 function eur(n){ return n.toFixed(2).replace('.', ',') + ' €'; }
@@ -202,11 +224,27 @@ function render(){
       }
     }
   }
-  const total = subtotal + shipping;
+  const promo = getPromo();
+  const discount = promoDiscount(subtotal, promo);
+  const total = Math.max(0, subtotal - discount) + shipping;
+  const ui = window.__promoUI;
+  const promoRow = promo
+    ? '<div class="row"><span>Code ' + esc(promo.code) + (promo.percent_off ? ' (−' + promo.percent_off + ' %)' : '') + ' <button type="button" class="promo-x" onclick="removePromo()">Retirer</button></span><span class="free">−' + eur(discount) + '</span></div>'
+    : '';
+  const promoForm = promo ? '' :
+      '<div class="promo">'
+    +   '<label for="promo-code">Code promo</label>'
+    +   '<div class="promo-line"><input id="promo-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Votre code" value="' + esc(ui.code || '') + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();applyPromo();}">'
+    +   '<button type="button" class="promo-btn" id="promo-btn" onclick="applyPromo()">Appliquer</button></div>'
+    +   (ui.needEmail ? '<div class="promo-email"><label for="promo-email">E-mail à laquelle vous avez reçu ce code</label><input id="promo-email" type="email" autocomplete="email" placeholder="vous@exemple.fr" value="' + esc(ui.email || '') + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();applyPromo();}"></div>' : '')
+    +   (ui.msg ? '<div class="promo-msg" role="alert">' + esc(ui.msg) + '</div>' : '')
+    + '</div>';
   html += '<div class="summary">'
     + '<div class="row"><span>Sous-total</span><span>' + eur(subtotal) + '</span></div>'
+    + promoRow
     + '<div class="row"><span>Livraison</span>' + (shipping === 0 ? '<span class="free">Offerte</span>' : '<span>' + eur(shipping) + '</span>') + '</div>'
     + '<div class="row total"><span>Total</span><span>' + eur(total) + '</span></div>'
+    + promoForm
     + '<label class="cgv-accept"><input type="checkbox" id="cgv-accept"><span>Je comprends que mes créations Doovlab sont fabriquées sur mesure (gravure, couleurs, puce NFC) et qu\'elles ne sont donc ni reprises ni remboursées, sauf produit défectueux ou non conforme. J\'ai lu et j\'accepte les <a href="cgv.html" target="_blank" rel="noopener">Conditions Générales de Vente</a>.</span></label>'
     + '<button class="pay-btn" id="pay-btn" onclick="checkout()">Commander et payer</button>'
     + '<div class="err" id="err"></div>'
@@ -248,6 +286,32 @@ function rm(i){
   render();
 }
 
+async function applyPromo(){
+  const codeEl = document.getElementById('promo-code');
+  const emailEl = document.getElementById('promo-email');
+  const btn = document.getElementById('promo-btn');
+  const ui = window.__promoUI;
+  ui.code = codeEl ? codeEl.value.trim().toUpperCase() : '';
+  ui.email = emailEl ? emailEl.value.trim() : (ui.email || '');
+  if (!ui.code){ ui.msg = 'Entrez un code promo.'; render(); return; }
+  if (btn){ btn.disabled = true; btn.textContent = '…'; }
+  try {
+    const res = await fetch('/api/promo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ code: ui.code, email: ui.email }) });
+    const data = await res.json();
+    if (data && data.ok){
+      setPromo({ code: data.code, email: ui.email || '', percent_off: data.percent_off, amount_off: data.amount_off });
+      window.__promoUI = {};
+    } else {
+      ui.needEmail = !!(data && (data.reason === 'email_required' || data.reason === 'email_mismatch')) || ui.needEmail;
+      ui.msg = (data && data.message) || 'Code non valable.';
+    }
+  } catch(e){
+    ui.msg = 'Vérification impossible pour le moment, réessayez.';
+  }
+  render();
+}
+function removePromo(){ setPromo(null); window.__promoUI = {}; render(); }
+
 async function checkout(){
   const cart = getCart();
   if (!cart.length) return;
@@ -266,10 +330,11 @@ async function checkout(){
     const res = await fetch('/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ zone: getZone(), items: cart.map(it => ({ id: it.id, qty: it.qty, options: it.options })) })
+      body: JSON.stringify({ zone: getZone(), items: cart.map(it => ({ id: it.id, qty: it.qty, options: it.options })), promo: getPromo() ? { code: getPromo().code, email: getPromo().email || '' } : undefined })
     });
     const data = await res.json();
     if (res.ok && data.url) { window.location.href = data.url; return; }
+    if (data && data.promo) { setPromo(null); window.__promoUI = { msg: data.error }; render(); return; }
     throw new Error(data.message || data.error || 'Erreur inconnue');
   } catch(e) {
     err.textContent = 'Impossible de lancer le paiement : ' + e.message;

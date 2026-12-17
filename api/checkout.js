@@ -25,6 +25,8 @@ const EU_SHIPPING_CENTS       = 1499;  // 14,99 € vers l'UE (Colissimo zone A 
 // Pays de l'Union européenne (hors France) livrés en zone UE
 const EU_COUNTRIES = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE'];
 
+const { checkPromo } = require('./_promo');
+
 // --- Ton domaine (sert aux pages de retour) -------------------
 const SITE = 'https://doovlab.fr';
 
@@ -57,8 +59,22 @@ module.exports = async function handler(req, res) {
     params.append('locale', 'fr');
     params.append('success_url', SITE + '/merci.html?session_id={CHECKOUT_SESSION_ID}');
     params.append('cancel_url',  SITE + '/panier.html');
-    // Champ « Code promo » sur la page de paiement Stripe (codes créés dans le Dashboard Stripe)
-    params.append('allow_promotion_codes', 'true');
+    // Code promo saisi dans le panier : revérifié ici, côté serveur
+    const promoIn = body.promo && body.promo.code ? body.promo : null;
+    if (promoIn) {
+      const pr = await checkPromo(key, promoIn.code, promoIn.email);
+      if (!pr.ok) {
+        res.status(400).json({ error: pr.message, promo: pr.reason });
+        return;
+      }
+      params.append('discounts[0][promotion_code]', pr.promo.id);
+      // Code réservé à un client : la commande est rattachée à sa fiche Stripe
+      if (pr.promo.customer) params.append('customer', pr.promo.customer);
+      params.append('metadata[promo]', pr.promo.code);
+    } else {
+      // Sans code dans le panier, Stripe propose quand même son champ « Code promo »
+      params.append('allow_promotion_codes', 'true');
+    }
     // On collecte l'adresse de livraison (pays selon la zone choisie) et le téléphone
     if (zone === 'UE') {
       EU_COUNTRIES.forEach((c, i) => params.append('shipping_address_collection[allowed_countries][' + i + ']', c));

@@ -147,6 +147,12 @@ if (Array.isArray(cart) && cart.length && window.doovlabTrackPurchase) {
     items += q;
     if (it.id) ids.push(it.id);
   });
+  // Code promo appliqué dans le panier : on retire la réduction du montant envoyé à Meta
+  try {
+    const promo = JSON.parse(localStorage.getItem('doovlab_promo_v1') || 'null');
+    if (promo && promo.percent_off) total = total - Math.round(total * promo.percent_off) / 100;
+    else if (promo && promo.amount_off) total = Math.max(0, total - promo.amount_off / 100);
+  } catch(e){}
   const sid = new URLSearchParams(location.search).get('session_id') || '';
   window.doovlabTrackPurchase({
     value: total,
@@ -157,7 +163,7 @@ if (Array.isArray(cart) && cart.length && window.doovlabTrackPurchase) {
 }
 /* --- fin pixel --- */
   } catch(e){}
-  try { localStorage.removeItem('doovlab_cart_v1'); } catch(e){}
+  try { localStorage.removeItem('doovlab_cart_v1'); localStorage.removeItem('doovlab_promo_v1'); } catch(e){}
 
   function fireConfetti(){
     const c = document.createElement('canvas');
